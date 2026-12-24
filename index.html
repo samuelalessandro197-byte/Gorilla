@@ -2,9 +2,8 @@
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:sans-serif;color:#fff}canvas{display:block}
 #s{position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:#24123d;z-index:2}
 input,button{font-size:20px;padding:12px 20px;border-radius:12px;border:0}button{background:#ffb000;font-weight:bold}video{display:none}</style></head><body>
-<div id="s"><h2>Gorilla Two worlds</h2><b>Versão 3</b><input id="nm" maxlength="14" placeholder="Seu nome"><button id="go">Entrar no VR</button><div id="st">Deixe a câmera traseira livre no VR Box</div></div><video id="v" playsinline muted></video>
+<div id="s"><h2>Gorilla Two worlds</h2><b>Versão 4</b><input id="nm" maxlength="14" placeholder="Seu nome"><button id="go">Entrar no VR</button><div id="st">Deixe a câmera traseira livre no VR Box</div></div><video id="v" playsinline muted></video>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 addEventListener('error',x=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;background:#c00;padding:8px;z-index:9';d.textContent='Erro: '+x.message+' (linha '+x.lineno+')';document.body.appendChild(d)});
@@ -14,14 +13,19 @@ const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devic
 const scene=new THREE.Scene(),head=new THREE.PerspectiveCamera(85,1,.05,200),eye=head.clone();scene.add(head);
 scene.add(new THREE.HemisphereLight(0xcfe6ff,0x553322,1));const sun=new THREE.DirectionalLight(0xfff0d0,.6);sun.position.set(5,10,3);scene.add(sun);
 const mat=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
-function mesh(g,c,p,x=0,y=0,z=0){const m=new THREE.Mesh(g,c.isMaterial?c:mat(c));m.position.set(x,y,z);p.add(m);return m}
+function mesh(g,c,p,x=0,y=0,z=0){const m=new THREE.Mesh(g,c.isMaterial?c:mat(c));m.position.set(x,y,z);p.add(m);if(p===map&&!c.isMaterial){const q=g.parameters||{};m.material.map=q.width>20||q.depth>20?TB:TS}return m}
+function tex(n){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');for(let x=0;x<64;x+=4)for(let y=0;y<64;y+=4){const v=165+Math.random()*90|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(x,y,4,4)}g.fillStyle='#0004';for(let y=0;y<64;y+=16)g.fillRect(0,y,64,2);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.NearestFilter;t.repeat.set(n,n);return t}
+const TS=tex(1),TB=tex(14);
+function limb(c,a,b){const d=b.clone().sub(a);c.position.copy(a).addScaledVector(d,.5);c.scale.y=d.length();c.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize())}
+function tree(x,z,h,leaf){mesh(new THREE.CylinderGeometry(.35,.55,h,9),0x8a5a36,map,x,h/2,z);boxes.push([x-.4,0,z-.4,x+.4,h,z+.4]);
+for(let i=0;i<3;i++)mesh(new THREE.ConeGeometry(2-i*.45,1.7,9),leaf,map,x,h+i*.85,z)}
 function text(t,w,col='#fff',bg){const c=document.createElement('canvas');c.width=1024;c.height=160;const g=c.getContext('2d');if(bg){g.fillStyle=bg;g.fillRect(0,0,1024,160)}g.font='bold 90px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.fillText(t,512,85,1000);
 return new THREE.Mesh(new THREE.PlaneGeometry(w,w*160/1024),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}))}
 // ---- mapas originais
 let map=new THREE.Group(),boxes=[];scene.add(map);
 function block(x,y,z,w,h,d,c){mesh(new THREE.BoxGeometry(w,h,d),c,map,x,y,z);boxes.push([x-w/2,y-h/2,z-d/2,x+w/2,y+h/2,z+d/2])}
 function rock(x,y,z,r,c){mesh(new THREE.DodecahedronGeometry(r),c,map,x,y,z);const s=r*.75;boxes.push([x-s,y-s,z-s,x+s,y+s,z+s])}
-function build(tag){scene.remove(map);map=new THREE.Group();scene.add(map);boxes=[];
+let build=function(tag){scene.remove(map);map=new THREE.Group();scene.add(map);boxes=[];
 scene.background=new THREE.Color(tag?0x8fd3ff:0x3a1c52);scene.fog=new THREE.Fog(scene.background,18,60);
 block(0,-.5,0,34,1,34,tag?0x63b96b:0x5b3a48);
 for(const s of[-1,1]){block(s*17,3,0,1,8,34,0x40304f);block(0,3,s*17,34,8,1,0x40304f)}
@@ -32,6 +36,10 @@ else{const v=mesh(new THREE.CylinderGeometry(1.5,5,5,11),0x6e3b32,map,0,2.5,-10)
 mesh(new THREE.CircleGeometry(1.45,11),new THREE.MeshBasicMaterial({color:0xff6a00}),map,0,5.01,-10).rotation.x=-1.57;
 for(let i=0;i<22;i++){const a=i*2.4,r=5+i%6*1.8;rock(Math.cos(a)*r,.2+i%3*.35,Math.sin(a)*r,.5+i%4*.25,0x84687a)}
 for(let i=0;i<12;i++){const a=i*1.9,m=mesh(new THREE.OctahedronGeometry(.4),new THREE.MeshBasicMaterial({color:i%2?0x5ff5e0:0xff6fd8}),map,Math.cos(a)*11,1,Math.sin(a)*11);m.scale.y=2.5}}}
+const tr=build;build=tag=>{tr(tag);for(let i=0;i<14;i++){const a=i*.449+.2,d=13+i%3;tree(Math.cos(a)*d,Math.sin(a)*d,3+i%3,tag?0x2f9e5b:0x2b8f86)}
+const P=[];for(let i=0;i<260;i++){const a=i*2.4,y=8+Math.random()*30;P.push(Math.cos(a)*45,y,Math.sin(a)*45)}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));
+map.add(new THREE.Points(G,new THREE.PointsMaterial({color:0xffffff,size:tag?2.5:.35,fog:false})));
+if(!tag){const l=new THREE.PointLight(0xff6a00,2,14);l.position.set(0,6,-10);map.add(l)}};
 // ---- gorila original (topete e orelhas grandes)
 function gorilla(n){const g=new THREE.Group(),m=mat(0x4f8fd6),S=new THREE.IcosahedronGeometry(1,1);
 const b=mesh(S,m,g,0,-.55,0);b.scale.set(.42,.48,.32);const h=mesh(S,m,g);h.scale.set(.3,.27,.28);
@@ -39,7 +47,7 @@ mesh(new THREE.ConeGeometry(.1,.3,6),m,g,0,.33,-.08).rotation.x=-.5;
 for(const s of[-1,1]){mesh(S,m,g,s*.33,.08,0).scale.set(.13,.16,.05);mesh(S,0xffffff,g,s*.1,.06,-.26).scale.setScalar(.065);mesh(S,0x111111,g,s*.1,.06,-.32).scale.setScalar(.03)}
 mesh(S,0xf2c9a0,g,0,-.1,-.24).scale.set(.18,.11,.1);
 const t=text(n,1.2);t.position.y=.65;t.rotation.y=Math.PI;g.add(t);
-g.hands=[-1,1].map(s=>mesh(S,m,g,s*.55,-.7,-.2));g.hands.forEach(x=>x.scale.setScalar(.14));g.mat=m;g.t=t;g.target=new V(0,1.3,-4);scene.add(g);return g}
+g.hands=[-1,1].map(s=>mesh(S,m,g,s*.55,-.7,-.2));g.hands.forEach(x=>x.scale.setScalar(.17));g.arms=[0,1].map(()=>mesh(new THREE.CylinderGeometry(.09,.11,1,8),m,g));g.arm=()=>g.arms.forEach((c,i)=>limb(c,new V(i?.3:-.3,-.35,0),g.hands[i].position));g.arm();g.mat=m;g.t=t;g.target=new V(0,1.3,-4);scene.add(g);return g}
 const lava=(m,on)=>{m.color.set(on?0xff4a00:0x4f8fd6);m.emissive.set(on?0x992200:0)};
 // ---- mãos 3D: copiam os 21 pontos da mão real
 const hands=[0,1].map(()=>{const g=new THREE.Group(),m=mat(0x4f8fd6);head.add(g);g.visible=false;
@@ -95,6 +103,7 @@ show([['Jogar',()=>show([['Casual',()=>start('casual')],['Pega-pega',()=>start('
 ['Online',()=>show([['Criar sala',()=>online(true)],['Entrar em sala',()=>online(false)],['Voltar',main]])],
 ['Nome: '+name,()=>{name=(prompt('Seu nome',name)||name).slice(0,14);localStorage.setItem('nm',name);main()}]])}
 function start(m,net){mode=m;state='play';menu.clear();btns=[];build(m=='pega');pos.set(0,1.3,5);vel.set(0,0,0);lava(hands[0].m,0);lava(hands[1].m,0);
+if(m=='casual'&&!net){const n=players.npc=gorilla('Boneco');n.position.set(1.5,1.05,1.5);n.target.copy(n.position)}
 if(m=='pega'){bot=players.bot=gorilla('Robô');bot.position.set(0,1.3,-5);bot.target.copy(bot.position);it='bot';cool=performance.now()+4000;say('Fuja do Robô!')}}
 let note;function say(t){note&&head.remove(note);note=text(t,.9,'#fff','#000a');note.position.set(0,.22,-1);head.add(note);const n=note;setTimeout(()=>head.remove(n),3000)}
 const ret=mesh(new THREE.RingGeometry(.008,.012,20),new THREE.MeshBasicMaterial({color:0xffffff,depthTest:false}),head,0,0,-1);ret.renderOrder=9;
@@ -114,7 +123,7 @@ if(hit!=look){look=hit;since=now}btns.forEach(b=>b.scale.setScalar(b==look?1.05+
 if(look&&now-since>1500){const f=look.fn;look=null;since=now;f()}
 if(state=='play'){
 if(bot){const to=(it=='bot'?pos.clone().sub(bot.position):bot.position.clone().sub(pos)).setY(0).normalize();bot.position.addScaledVector(to,dt*1.7);bot.position.x=Math.max(-15,Math.min(15,bot.position.x));bot.position.z=Math.max(-15,Math.min(15,bot.position.z));bot.target.copy(bot.position);bot.lookAt(pos.x,1.3,pos.z);bot.rotateY(Math.PI)}
-for(const id in players){const a=players[id];a.position.lerp(a.target,Math.min(1,dt*12));lava(a.mat,it==id);a.t.lookAt(pos);
+for(const id in players){const a=players[id];a.position.lerp(a.target,Math.min(1,dt*12));lava(a.mat,it==id);a.t.lookAt(pos);a.arm();
 if(mode=='pega'&&now>cool){const near=a.position.distanceTo(pos)<.9||hands.some(h=>h.visible&&head.localToWorld(h.p.clone()).distanceTo(a.position)<.6);
 if(near){if(it==myId){setIt(id);say('Você pegou!')}else if(it==id&&a==bot)setIt(myId)}}}
 hands.forEach(h=>lava(h.m,it==myId));
@@ -134,8 +143,11 @@ try{await document.documentElement.requestFullscreen();await screen.orientation.
 const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:640,height:480,frameRate:60}});
 try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(_){}
 const v=$('v');v.srcObject=cam;await v.play();
-const H=new Hands({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/'+f});H.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.5});H.onResults(onHands);await H.initialize();
-let first=true;startHands=async function track(){startHands=null;const run=async()=>{try{await H.send({image:v});if(first){first=false;say('Mãos prontas')}}catch(x){if(first){first=false;say('Erro nas mãos: '+x.message)}}setTimeout(run,45)};say('Carregando mãos...');setTimeout(run,800)};
+startHands=async()=>{startHands=null;say('Carregando mãos...');try{
+const B='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',T=await import(B+'/vision_bundle.mjs'),F=await T.FilesetResolver.forVisionTasks(B+'/wasm');
+const make=d=>T.HandLandmarker.createFromOptions(F,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.5,minTrackingConfidence:.5});
+let L;try{L=await make('GPU')}catch(_){L=await make('CPU')}say('Mãos prontas');let lt=-1;
+const run=()=>{if(v.currentTime!=lt){lt=v.currentTime;const o=L.detectForVideo(v,performance.now());onHands({multiHandLandmarks:o.landmarks,image:{width:v.videoWidth,height:v.videoHeight}})}setTimeout(run,35)};run()}catch(x){say('Mãos falharam. Recarregue a página');console.error(x)}};
 try{await navigator.wakeLock.request('screen')}catch(_){}
 $('s').remove();size();build(false);title=text('Gorilla Two worlds',1.9,'#ffb000');head.add(title);t0=last=performance.now();requestAnimationFrame(loop)}catch(x){$('st').textContent='Erro: '+x.message+'. Abra por um link https e permita a câmera.'}};
 </script></body></html>
