@@ -105,7 +105,7 @@ function look3(){if(!ori||ori.alpha==null)return;const k=Math.PI/180;e.set(ori.b
 let title,t0,last=performance.now(),sent=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;look3();
 hands.forEach(h=>{if(now-h.seen>250)h.visible=false});
-if(state=='intro'){const t=(now-t0)/1000,k=Math.min(1,t/1.4),c=7.5625,x=k<1/2.75?c*k*k:k<2/2.75?c*(k-=1.5/2.75)*k+.75:k<2.5/2.75?c*(k-=2.25/2.75)*k+.9375:c*(k-=2.625/2.75)*k+.984;
+if(state=='intro'){const t=(now-t0)/1000;let k=Math.min(1,t/1.4);const c=7.5625,x=k<1/2.75?c*k*k:k<2/2.75?c*(k-=1.5/2.75)*k+.75:k<2.5/2.75?c*(k-=2.25/2.75)*k+.9375:c*(k-=2.625/2.75)*k+.984;
 title.position.set(0,2.5*(1-x),-2);if(t>3.5){head.remove(title);main()}}
 if(state=='play'){physics(dt);if(pos.y<-8)pos.set(0,2,5)}
 head.position.copy(pos);head.updateMatrixWorld();
