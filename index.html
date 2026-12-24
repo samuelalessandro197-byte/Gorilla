@@ -2,7 +2,7 @@
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:sans-serif;color:#fff}canvas{display:block}
 #s{position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:#24123d;z-index:2}
 input,button{font-size:20px;padding:12px 20px;border-radius:12px;border:0}button{background:#ffb000;font-weight:bold}video{display:none}</style></head><body>
-<div id="s"><h2>Gorilla Two worlds</h2><b>Versão 10</b><input id="nm" maxlength="14" placeholder="Seu nome"><button id="go">Entrar no VR</button><div id="st">Deixe a câmera traseira livre no VR Box</div></div><video id="v" playsinline muted></video>
+<div id="s"><h2>Gorilla Two worlds</h2><b>Versão 11</b><input id="nm" maxlength="14" placeholder="Seu nome"><button id="go">Entrar no VR</button><div id="st">Deixe a câmera traseira livre no VR Box</div></div><video id="v" playsinline muted></video>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -26,22 +26,22 @@ let map=new THREE.Group(),boxes=[];scene.add(map);
 function block(x,y,z,w,h,d,c){mesh(new THREE.BoxGeometry(w,h,d),c,map,x,y,z);boxes.push([x-w/2,y-h/2,z-d/2,x+w/2,y+h/2,z+d/2])}
 function rock(x,y,z,r,c){mesh(new THREE.DodecahedronGeometry(r),c,map,x,y,z);const s=r*.75;boxes.push([x-s,y-s,z-s,x+s,y+s,z+s])}
 let build=function(tag){scene.remove(map);map=new THREE.Group();scene.add(map);boxes=[];
-scene.background=new THREE.Color(tag?0x8fd3ff:0x3a1c52);scene.fog=new THREE.Fog(scene.background,35,120);
-block(0,-.5,0,90,1,90,tag?0x63b96b:0x5b3a48);
-for(const s of[-1,1]){block(s*45,4,0,1,10,90,0x40304f);block(0,4,s*45,90,10,1,0x40304f)}
+scene.background=new THREE.Color(tag?0x8fd3ff:0x7ec8f0);scene.fog=new THREE.Fog(scene.background,35,120);
+block(0,-.5,0,90,1,90,tag?0x63b96b:0x4f7d3a);
+for(const s of[-1,1]){block(s*45,4,0,1,10,90,0x5a4632);block(0,4,s*45,90,10,1,0x5a4632)}
 if(tag){const col=[0xff5d73,0xffc43d,0x3db8ff,0xa46bff];
 for(let i=0;i<16;i++){const a=i*2.4,r=4+i%5*2.2,h=.5+i%4*.6;block(Math.cos(a)*r,h/2,Math.sin(a)*r,1.6,h,1.6,col[i%4])}
 block(0,2.6,-9,9,.4,2,0xffc43d);for(let i=0;i<5;i++)block(-6.5+i*.5,.25+i*.5,-9,1,.4,2,0xff5d73)}
-else{const v=mesh(new THREE.CylinderGeometry(1.5,5,5,11),0x6e3b32,map,0,2.5,-10);boxes.push([-3,0,-13,3,3,-7]);
+else{const v=mesh(new THREE.CylinderGeometry(1.5,5,5,11),0x6e5a48,map,0,2.5,-10);boxes.push([-3,0,-13,3,3,-7]);
 mesh(new THREE.CircleGeometry(1.45,11),new THREE.MeshBasicMaterial({color:0xff6a00}),map,0,5.01,-10).rotation.x=-1.57;
-for(let i=0;i<22;i++){const a=i*2.4,r=5+i%6*1.8;rock(Math.cos(a)*r,.2+i%3*.35,Math.sin(a)*r,.5+i%4*.25,0x84687a)}
+for(let i=0;i<22;i++){const a=i*2.4,r=5+i%6*1.8;rock(Math.cos(a)*r,.2+i%3*.35,Math.sin(a)*r,.5+i%4*.25,0x8a8a90)}
 }}
-const tr=build;build=tag=>{tr(tag);for(let i=0;i<34;i++){const a=i*2.4,d=15+i*2%27;tree(Math.cos(a)*d,Math.sin(a)*d,3+i%3,tag?0x2f9e5b:0x2b8f86)}
+const tr=build;build=tag=>{tr(tag);for(let i=0;i<34;i++){const a=i*2.4,d=15+i*2%27;tree(Math.cos(a)*d,Math.sin(a)*d,3+i%3,tag?0x2f9e5b:0x3f8f3a)}
 const P=[];for(let i=0;i<260;i++){const a=i*2.4,y=8+Math.random()*30;P.push(Math.cos(a)*85,y,Math.sin(a)*85)}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));
 map.add(new THREE.Points(G,new THREE.PointsMaterial({color:0xffffff,size:tag?2.5:.35,fog:false})));
 for(let i=0;i<10;i++){const a=i*.628+.3,d=22+i%2*9,x=Math.cos(a)*d,z=Math.sin(a)*d,h=3+i%3;
 for(const u of[-2,2])for(const w of[-2,2])block(x+u,h/2,z+w,.5,h,.5,0x8a5a36);block(x,h,z,5.5,.4,5.5,0xb9854f);
-block(x,h+2.8,z,6,.4,6,tag?0xff5d73:0x7a4fa0);for(const u of[-2.5,2.5])block(x+u,h+1.4,z-2.5,.3,2.6,.3,0x8a5a36);
+block(x,h+2.8,z,6,.4,6,tag?0xff5d73:0x3f7a35);for(const u of[-2.5,2.5])block(x+u,h+1.4,z-2.5,.3,2.6,.3,0x8a5a36);
 for(let k=1;k<h;k++)block(x+2.75+(h-k)*1.1,k/2,z,1.1,k,2,0x9b6b45)}
 if(!tag){const l=new THREE.PointLight(0xff6a00,2,14);l.position.set(0,6,-10);map.add(l)}};
 let pads=[],belts=[];
@@ -50,7 +50,7 @@ for(let i=0;i<5;i++){const g=new THREE.Group(),h=(i?.7+i%3*.25:1.7)*k,w=(i?.14:.
 g.position.set(x+(i?Math.cos(i*1.7)*.35*k:0),y,z+(i?Math.sin(i*1.7)*.35*k:0));if(i)g.rotation.set(Math.sin(i*1.7)*.5,0,-Math.cos(i*1.7)*.5);map.add(g)}}
 const b2=build;build=tag=>{b2(tag);pads=[];belts=[];
 // labirinto de cristais
-for(const[x,z,w,d]of[[-30,-20,14,1],[-37,-29,1,18],[-30,-38,14,1],[-23,-34,1,8],[-30,-27,8,1],[-27,-32,1,8]])block(x,1.8,z,w,3.6,d,0x5a4a7a);
+for(const[x,z,w,d]of[[-30,-20,14,1],[-37,-29,1,18],[-30,-38,14,1],[-23,-34,1,8],[-30,-27,8,1],[-27,-32,1,8]])block(x,1.8,z,w,3.6,d,0x6b6570);
 for(let i=0;i<9;i++)crystal(-35+i%3*5,0,-36+(i/3|0)*6,.9,[0x5ff5e0,0xff6fd8,0x9b7bff][i%3]);
 // fábrica de lava com esteiras
 mesh(new THREE.PlaneGeometry(16,16),new THREE.MeshBasicMaterial({color:0xff5a00}),map,30,.02,-30).rotation.x=-1.57;
@@ -63,22 +63,22 @@ for(let k=1;k<=12;k++)block(33,(12-k)*.25,32-k*1.2,3,(12-k)*.5+.1,1.2,0x3db8ff);
 for(const[x,z]of[[-6,-2],[8,6],[-25,25],[14,-20]]){mesh(new THREE.CylinderGeometry(.4,.55,.5,10),0xf2e6d0,map,x,.25,z);mesh(new THREE.SphereGeometry(1.2,14,8,0,6.3,0,1.57),0xff4d6d,map,x,.4,z).scale.y=.45;pads.push([x,z])}
 for(let i=0;i<14;i++){const a=i*2.4,d=9+i*3%30;crystal(Math.cos(a)*d,0,Math.sin(a)*d,.6,i%2?0x5ff5e0:0xff6fd8)}};
 // ---- gorila original (topete e orelhas grandes)
-function gorilla(n){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0x4f8fd6}),S=new THREE.IcosahedronGeometry(1,3),sm=c=>new THREE.MeshLambertMaterial({color:c});
-mesh(S,sm(0xbfd9f2),g,0,-.55,-.22).scale.set(.27,.34,.13);
+function gorilla(n){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0x4f8fd6,map:TS,flatShading:true}),S=new THREE.IcosahedronGeometry(1,1),sm=c=>new THREE.MeshLambertMaterial({color:c});
+mesh(S,sm(0x39679c),g,0,-.55,-.22).scale.set(.27,.34,.13);
 for(const s of[-1,1]){mesh(S,m,g,s*.33,-.35,0).scale.set(.17,.19,.17);mesh(S,m,g,s*.2,-.95,0).scale.set(.15,.14,.19);
-const w=mesh(new THREE.BoxGeometry(.17,.045,.06),sm(0x23466e),g,s*.11,.15,-.27);w.rotation.z=s*.2;mesh(S,sm(0x3a2a22),g,s*.04,-.07,-.345).scale.setScalar(.022);mesh(S,sm(0xf2c9a0),g,s*.34,.08,-.04).scale.set(.075,.1,.03)}
+const w=mesh(new THREE.BoxGeometry(.17,.045,.06),sm(0x23466e),g,s*.11,.15,-.27);w.rotation.z=s*.2;mesh(S,sm(0x3a2a22),g,s*.04,-.07,-.345).scale.setScalar(.022);mesh(S,sm(0x59636f),g,s*.34,.08,-.04).scale.set(.075,.1,.03)}
 const b=mesh(S,m,g,0,-.55,0);b.scale.set(.42,.48,.32);const h=mesh(S,m,g);h.scale.set(.3,.27,.28);
 mesh(new THREE.ConeGeometry(.1,.3,6),m,g,0,.33,-.08).rotation.x=-.5;
 for(const s of[-1,1]){mesh(S,m,g,s*.33,.08,0).scale.set(.13,.16,.05);mesh(S,0xffffff,g,s*.1,.06,-.26).scale.setScalar(.065);mesh(S,0x111111,g,s*.1,.06,-.32).scale.setScalar(.03)}
-mesh(S,0xf2c9a0,g,0,-.1,-.24).scale.set(.18,.11,.1);
+mesh(S,0x59636f,g,0,-.1,-.24).scale.set(.18,.11,.1);
 const t=text(n,1.2);t.position.y=.65;t.rotation.y=Math.PI;g.add(t);
-g.hands=[-1,1].map(s=>mesh(S,m,g,s*.55,-.7,-.2));g.hands.forEach(x=>x.scale.setScalar(.17));g.arms=[0,1].map(()=>mesh(new THREE.CylinderGeometry(.09,.11,1,8),m,g));g.arm=()=>g.arms.forEach((c,i)=>limb(c,new V(i?.3:-.3,-.35,0),g.hands[i].position));g.arm();g.mat=m;g.t=t;g.target=new V(0,1.3,-4);scene.add(g);return g}
+g.hands=[-1,1].map(s=>mesh(S,m,g,s*.55,-.7,-.2));g.hands.forEach(x=>x.scale.setScalar(.12));g.arms=[0,1].map(()=>mesh(new THREE.CylinderGeometry(.065,.085,1,6),m,g));g.arm=()=>g.arms.forEach((c,i)=>limb(c,new V(i?.3:-.3,-.35,0),g.hands[i].position));g.arm();g.mat=m;g.t=t;g.target=new V(0,1.3,-4);scene.add(g);return g}
 const lava=(m,on)=>{m.color.set(on?0xff4a00:0x4f8fd6);m.emissive.set(on?0x992200:0)};
 // ---- mãos 3D: copiam os 21 pontos da mão real
 let hands_i=0;const hands=[0,1].map(()=>{const g=new THREE.Group(),m=mat(0x4f8fd6);head.add(g);g.visible=false;
-const skin=new THREE.MeshLambertMaterial({color:0x2b2b38});g.j=[...Array(21)].map((_,n)=>mesh(new THREE.IcosahedronGeometry(.047,2),n&&n%4==0?skin:m,g));g.b=[];
+const skin=new THREE.MeshLambertMaterial({color:0x2b2b38});g.j=[...Array(21)].map((_,n)=>mesh(new THREE.IcosahedronGeometry(.028,1),n&&n%4==0?skin:m,g));g.b=[];
 const L=[0,1,1,2,2,3,3,4,0,5,5,6,6,7,7,8,5,9,9,10,10,11,11,12,9,13,13,14,14,15,15,16,13,17,17,18,18,19,19,20,0,17];
-for(let i=0;i<L.length;i+=2){const c=mesh(new THREE.CylinderGeometry(.043,.049,1,12),m,g);g.b.push([c,L[i],L[i+1]])}g.palm=mesh(new THREE.IcosahedronGeometry(.1,3),skin,g);m.flatShading=false;g.arm=[0,1].map(i=>mesh(new THREE.CylinderGeometry(i?.115:.085,i?.08:.12,1,16),m,g));g.elbow=mesh(new THREE.IcosahedronGeometry(.084,3),m,g);g.cuff=mesh(new THREE.IcosahedronGeometry(.11,2),m,g);g.side=hands_i++?1:-1;g.m=m;g.seen=0;g.p=new V();g.vel=new V();return g});
+for(let i=0;i<L.length;i+=2){const c=mesh(new THREE.CylinderGeometry(.025,.03,1,6),m,g);g.b.push([c,L[i],L[i+1]])}g.palm=mesh(new THREE.IcosahedronGeometry(.06,1),skin,g);m.flatShading=false;g.arm=[0,1].map(i=>mesh(new THREE.CylinderGeometry(i?.062:.05,i?.048:.065,1,7),m,g));g.elbow=mesh(new THREE.IcosahedronGeometry(.05,1),m,g);g.cuff=mesh(new THREE.IcosahedronGeometry(.062,1),m,g);g.side=hands_i++?1:-1;g.m=m;g.seen=0;g.p=new V();g.vel=new V();return g});
 const UP=new V(0,1,0);
 const pos=new V(0,1.3,5),vel=new V();let ground=false,state='intro',it=null,myId='eu',bot=null;
 function draw(h,pts){pts.forEach((q,n)=>h.j[n].position.copy(q));
@@ -130,7 +130,7 @@ function leave(){peer&&peer.destroy();peer=null;conns={};for(const id in players
 const menu=new THREE.Group();scene.add(menu);let btns=[],look=null,since=0;
 function show(list,me){menu.clear();if(me){const c=gorilla(name);c.position.set(.75,-.05,-2.4);c.rotation.y=Math.PI;menu.add(c)}btns=list.map(([t,fn],i)=>{const b=text(t,1.25,'#24123d','#ffb000');b.position.set(-.65,.3-i*.34,-2.2);b.fn=fn;menu.add(b);return b});
 menu.position.copy(pos);menu.rotation.set(0,new THREE.Euler().setFromQuaternion(head.quaternion,'YXZ').y,0)}
-let startHands;function main(){state='menu';setTimeout(()=>startHands&&startHands(),600);leave();build(false);pos.set(0,1.3,5);vel.set(0,0,0);
+let startHands;function main(){state='menu';setTimeout(()=>startHands&&startHands(),600);leave();build(false);map.visible=false;scene.background.set(0x1b1430);pos.set(0,1.3,5);vel.set(0,0,0);
 show([['Jogar',()=>show([['Casual',()=>start('casual')],['Pega-pega',()=>start('pega')],['Voltar',main]])],
 ['Online',()=>show([['Criar sala',()=>online(true)],['Entrar em sala',()=>online(false)],['Voltar',main]])],
 ['Nome: '+name,()=>{name=(prompt('Seu nome',name)||name).slice(0,14);localStorage.setItem('nm',name);main()}]],true)}
@@ -145,12 +145,12 @@ addEventListener('deviceorientation',x=>ori=x);
 function look3(){if(!ori||ori.alpha==null)return;const k=Math.PI/180;e.set(ori.beta*k,ori.alpha*k,-ori.gamma*k,'YXZ');head.quaternion.setFromEuler(e).multiply(q1).multiply(q0.setFromAxisAngle(Z,-(screen.orientation?.angle||0)*k))}
 let title,t0,last=performance.now(),sent=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;look3();
-hands.forEach(h=>{if(now-h.seen>450){if(state=='intro')h.visible=false;else rest(h)}});
+hands.forEach(h=>{if(now-h.seen>450){if(state!='play')h.visible=false;else rest(h)}});
 if(state=='intro'){const t=(now-t0)/1000;let k=Math.min(1,t/1.4);const c=7.5625,x=k<1/2.75?c*k*k:k<2/2.75?c*(k-=1.5/2.75)*k+.75:k<2.5/2.75?c*(k-=2.25/2.75)*k+.9375:c*(k-=2.625/2.75)*k+.984;
 map.visible=false;scene.background.set(0);title.position.set(0,2.5*(1-x),-2);if(t>3.5){head.remove(title);main()}}
 if(state=='play'){physics(dt);if(pos.y<-8)pos.set(0,2,5)}
 head.position.copy(pos);head.updateMatrixWorld();
-const yaw=new THREE.Euler().setFromQuaternion(head.quaternion,'YXZ').y;chest.position.set(pos.x+Math.sin(yaw)*.08,pos.y-.7,pos.z+Math.cos(yaw)*.08);chest.rotation.y=yaw;chest.visible=state!='intro';
+const yaw=new THREE.Euler().setFromQuaternion(head.quaternion,'YXZ').y;chest.position.set(pos.x+Math.sin(yaw)*.08,pos.y-.7,pos.z+Math.cos(yaw)*.08);chest.rotation.y=yaw;chest.visible=state=='play';
 const d=new V(0,0,-1).applyQuaternion(head.quaternion),ray=new THREE.Raycaster(pos,d),hit=ray.intersectObjects(btns)[0]?.object||null;
 if(hit!=look){look=hit;since=now}btns.forEach(b=>b.scale.setScalar(b==look?1.05+Math.min(1,(now-since)/1500)*.15:1));
 if(look&&now-since>1500){const f=look.fn;look=null;since=now;f()}
