@@ -2,7 +2,7 @@
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:sans-serif;color:#fff}canvas{display:block}
 #s{position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:#24123d;z-index:2}
 input,button{font-size:20px;padding:12px 20px;border-radius:12px;border:0}button{background:#ffb000;font-weight:bold}video{display:none}</style></head><body>
-<div id="s"><h2>Gorilla Two worlds</h2><b>Versão 9</b><input id="nm" maxlength="14" placeholder="Seu nome"><button id="go">Entrar no VR</button><div id="st">Deixe a câmera traseira livre no VR Box</div></div><video id="v" playsinline muted></video>
+<div id="s"><h2>Gorilla Two worlds</h2><b>Versão 10</b><input id="nm" maxlength="14" placeholder="Seu nome"><button id="go">Entrar no VR</button><div id="st">Deixe a câmera traseira livre no VR Box</div></div><video id="v" playsinline muted></video>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -17,7 +17,7 @@ function mesh(g,c,p,x=0,y=0,z=0){const m=new THREE.Mesh(g,c.isMaterial?c:mat(c))
 function tex(n){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');for(let x=0;x<64;x+=4)for(let y=0;y<64;y+=4){const v=165+Math.random()*90|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(x,y,4,4)}g.fillStyle='#0004';for(let y=0;y<64;y+=16)g.fillRect(0,y,64,2);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.NearestFilter;t.repeat.set(n,n);t.anisotropy=4;return t}
 const TS=tex(1),TB=tex(36);
 function limb(c,a,b){const d=b.clone().sub(a);c.position.copy(a).addScaledVector(d,.5);c.scale.y=d.length();c.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize())}
-function tree(x,z,h,leaf){mesh(new THREE.CylinderGeometry(.35,.55,h,9),0x8a5a36,map,x,h/2,z);boxes.push([x-.4,0,z-.4,x+.4,h,z+.4]);
+function tree(x,z,h,leaf){if(Math.abs(x)>19&&Math.abs(z)>19)return;mesh(new THREE.CylinderGeometry(.35,.55,h,9),0x8a5a36,map,x,h/2,z);boxes.push([x-.4,0,z-.4,x+.4,h,z+.4]);
 for(let i=0;i<3;i++)mesh(new THREE.ConeGeometry(2-i*.45,1.7,9),leaf,map,x,h+i*.85,z)}
 function text(t,w,col='#fff',bg){const c=document.createElement('canvas');c.width=1024;c.height=160;const g=c.getContext('2d');if(bg){g.fillStyle=bg;g.fillRect(0,0,1024,160)}g.font='bold 90px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.fillText(t,512,85,1000);
 return new THREE.Mesh(new THREE.PlaneGeometry(w,w*160/1024),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}))}
@@ -35,7 +35,7 @@ block(0,2.6,-9,9,.4,2,0xffc43d);for(let i=0;i<5;i++)block(-6.5+i*.5,.25+i*.5,-9,
 else{const v=mesh(new THREE.CylinderGeometry(1.5,5,5,11),0x6e3b32,map,0,2.5,-10);boxes.push([-3,0,-13,3,3,-7]);
 mesh(new THREE.CircleGeometry(1.45,11),new THREE.MeshBasicMaterial({color:0xff6a00}),map,0,5.01,-10).rotation.x=-1.57;
 for(let i=0;i<22;i++){const a=i*2.4,r=5+i%6*1.8;rock(Math.cos(a)*r,.2+i%3*.35,Math.sin(a)*r,.5+i%4*.25,0x84687a)}
-for(let i=0;i<12;i++){const a=i*1.9,m=mesh(new THREE.OctahedronGeometry(.4),new THREE.MeshBasicMaterial({color:i%2?0x5ff5e0:0xff6fd8}),map,Math.cos(a)*11,1,Math.sin(a)*11);m.scale.y=2.5}}}
+}}
 const tr=build;build=tag=>{tr(tag);for(let i=0;i<34;i++){const a=i*2.4,d=15+i*2%27;tree(Math.cos(a)*d,Math.sin(a)*d,3+i%3,tag?0x2f9e5b:0x2b8f86)}
 const P=[];for(let i=0;i<260;i++){const a=i*2.4,y=8+Math.random()*30;P.push(Math.cos(a)*85,y,Math.sin(a)*85)}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));
 map.add(new THREE.Points(G,new THREE.PointsMaterial({color:0xffffff,size:tag?2.5:.35,fog:false})));
@@ -44,6 +44,24 @@ for(const u of[-2,2])for(const w of[-2,2])block(x+u,h/2,z+w,.5,h,.5,0x8a5a36);bl
 block(x,h+2.8,z,6,.4,6,tag?0xff5d73:0x7a4fa0);for(const u of[-2.5,2.5])block(x+u,h+1.4,z-2.5,.3,2.6,.3,0x8a5a36);
 for(let k=1;k<h;k++)block(x+2.75+(h-k)*1.1,k/2,z,1.1,k,2,0x9b6b45)}
 if(!tag){const l=new THREE.PointLight(0xff6a00,2,14);l.position.set(0,6,-10);map.add(l)}};
+let pads=[],belts=[];
+function crystal(x,y,z,k,col){const m=new THREE.MeshPhongMaterial({color:col,emissive:col,emissiveIntensity:.45,shininess:100,transparent:true,opacity:.88,flatShading:true});
+for(let i=0;i<5;i++){const g=new THREE.Group(),h=(i?.7+i%3*.25:1.7)*k,w=(i?.14:.25)*k;mesh(new THREE.CylinderGeometry(w,w*.8,h,6),m,g,0,h/2,0);mesh(new THREE.ConeGeometry(w,w*2.2,6),m,g,0,h+w*1.1,0);
+g.position.set(x+(i?Math.cos(i*1.7)*.35*k:0),y,z+(i?Math.sin(i*1.7)*.35*k:0));if(i)g.rotation.set(Math.sin(i*1.7)*.5,0,-Math.cos(i*1.7)*.5);map.add(g)}}
+const b2=build;build=tag=>{b2(tag);pads=[];belts=[];
+// labirinto de cristais
+for(const[x,z,w,d]of[[-30,-20,14,1],[-37,-29,1,18],[-30,-38,14,1],[-23,-34,1,8],[-30,-27,8,1],[-27,-32,1,8]])block(x,1.8,z,w,3.6,d,0x5a4a7a);
+for(let i=0;i<9;i++)crystal(-35+i%3*5,0,-36+(i/3|0)*6,.9,[0x5ff5e0,0xff6fd8,0x9b7bff][i%3]);
+// fábrica de lava com esteiras
+mesh(new THREE.PlaneGeometry(16,16),new THREE.MeshBasicMaterial({color:0xff5a00}),map,30,.02,-30).rotation.x=-1.57;
+for(const[x,z,w,d,vx,vz]of[[30,-25,14,2.4,-4,0],[30,-35,14,2.4,4,0],[24,-30,2.4,7.6,0,-4],[36,-30,2.4,7.6,0,4]]){block(x,.25,z,w,.5,d,0x33333f);belts.push([x,z,w/2,d/2,vx,vz]);for(let i=-2;i<=2;i++)mesh(new THREE.BoxGeometry(.25,.05,.25),0xffc43d,map,x+(vx?i*2.5:0),.53,z+(vz?i*1.4:0))}
+for(const x of[25,35])block(x,3,-39,2,6,2,0x6b4a4a);
+// torre com tobogã
+for(let k=1;k<=10;k++)block(20+k,k*.3,34,1,k*.6,3,0x8a7590);block(33,3,34,4,6,4,0x8a7590);
+for(let k=1;k<=12;k++)block(33,(12-k)*.25,32-k*1.2,3,(12-k)*.5+.1,1.2,0x3db8ff);belts.push([33,24.8,1.5,7.2,0,-9]);
+// cogumelos-trampolim
+for(const[x,z]of[[-6,-2],[8,6],[-25,25],[14,-20]]){mesh(new THREE.CylinderGeometry(.4,.55,.5,10),0xf2e6d0,map,x,.25,z);mesh(new THREE.SphereGeometry(1.2,14,8,0,6.3,0,1.57),0xff4d6d,map,x,.4,z).scale.y=.45;pads.push([x,z])}
+for(let i=0;i<14;i++){const a=i*2.4,d=9+i*3%30;crystal(Math.cos(a)*d,0,Math.sin(a)*d,.6,i%2?0x5ff5e0:0xff6fd8)}};
 // ---- gorila original (topete e orelhas grandes)
 function gorilla(n){const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:0x4f8fd6}),S=new THREE.IcosahedronGeometry(1,3),sm=c=>new THREE.MeshLambertMaterial({color:c});
 mesh(S,sm(0xbfd9f2),g,0,-.55,-.22).scale.set(.27,.34,.13);
@@ -58,21 +76,25 @@ g.hands=[-1,1].map(s=>mesh(S,m,g,s*.55,-.7,-.2));g.hands.forEach(x=>x.scale.setS
 const lava=(m,on)=>{m.color.set(on?0xff4a00:0x4f8fd6);m.emissive.set(on?0x992200:0)};
 // ---- mãos 3D: copiam os 21 pontos da mão real
 let hands_i=0;const hands=[0,1].map(()=>{const g=new THREE.Group(),m=mat(0x4f8fd6);head.add(g);g.visible=false;
-g.j=[...Array(21)].map(()=>mesh(new THREE.IcosahedronGeometry(.045,1),m,g));g.b=[];
+const skin=new THREE.MeshLambertMaterial({color:0x2b2b38});g.j=[...Array(21)].map((_,n)=>mesh(new THREE.IcosahedronGeometry(.047,2),n&&n%4==0?skin:m,g));g.b=[];
 const L=[0,1,1,2,2,3,3,4,0,5,5,6,6,7,7,8,5,9,9,10,10,11,11,12,9,13,13,14,14,15,15,16,13,17,17,18,18,19,19,20,0,17];
-for(let i=0;i<L.length;i+=2){const c=mesh(new THREE.CylinderGeometry(.04,.047,1,7),m,g);g.b.push([c,L[i],L[i+1]])}g.palm=mesh(new THREE.IcosahedronGeometry(.1,1),m,g);g.arm=[0,1].map(i=>mesh(new THREE.CylinderGeometry(i?.07:.095,i?.1:.125,1,8),m,g));g.elbow=mesh(new THREE.IcosahedronGeometry(.098,1),m,g);g.side=hands_i++?1:-1;g.m=m;g.seen=0;g.p=new V();g.vel=new V();return g});
+for(let i=0;i<L.length;i+=2){const c=mesh(new THREE.CylinderGeometry(.043,.049,1,12),m,g);g.b.push([c,L[i],L[i+1]])}g.palm=mesh(new THREE.IcosahedronGeometry(.1,3),skin,g);m.flatShading=false;g.arm=[0,1].map(i=>mesh(new THREE.CylinderGeometry(i?.115:.085,i?.08:.12,1,16),m,g));g.elbow=mesh(new THREE.IcosahedronGeometry(.084,3),m,g);g.cuff=mesh(new THREE.IcosahedronGeometry(.11,2),m,g);g.side=hands_i++?1:-1;g.m=m;g.seen=0;g.p=new V();g.vel=new V();return g});
 const UP=new V(0,1,0);
 const pos=new V(0,1.3,5),vel=new V();let ground=false,state='intro',it=null,myId='eu',bot=null;
+function draw(h,pts){pts.forEach((q,n)=>h.j[n].position.copy(q));
+const S=new V(h.side*.34,-.48,.05),W=h.j[0].position,E=S.clone().lerp(W,.5).add(new V(h.side*.1,-.12,0));h.elbow.position.copy(E);h.cuff.position.copy(W);limb(h.arm[0],S,E);limb(h.arm[1],E,W);
+h.palm.position.copy(W).lerp(h.j[9].position,.6);h.b.forEach(([c,a,b])=>limb(c,h.j[a].position,h.j[b].position));h.visible=true}
+function rest(h){const e=new THREE.Euler().setFromQuaternion(head.quaternion,'YXZ'),Q=new THREE.Quaternion().setFromAxisAngle(UP,e.y),inv=head.quaternion.clone().invert(),sd=h.side;
+draw(h,[...Array(21)].map((_,n)=>{const k=n?(n-1)/4|0:2,j=n?(n-1)%4+1:0;return new V(sd*.36+sd*(k-2)*(j?.045:0),-.7-(j?.05+j*.038:0),-.22-j*.012).applyQuaternion(Q).applyQuaternion(inv)}))}
 function onHands(r){const now=performance.now(),used=[];
-(r.multiHandLandmarks||[]).forEach((l,k)=>{const W=r.image.width,H=r.image.height,d=(a,b)=>Math.hypot((l[a].x-l[b].x)*W,(l[a].y-l[b].y)*H);
-const size=Math.max(d(0,9),d(5,17)*1.3)/W,z=Math.min(1,Math.max(.2,.075/size));
-let i=l[9].x<.5?0:1;const px=(l[9].x-.5)*1.3*z,near=q=>now-hands[q].seen<250?Math.abs(hands[q].p.x-px):9;if(Math.min(near(0),near(1))<.25)i=near(0)<near(1)?0:1;if(used.includes(i))i=1-i;used.push(i);const h=hands[i];
-const P=new V((l[9].x-.5)*1.3*z,-(l[9].y-.5)*1.3*z*H/W,-z);
-const dt=(now-h.seen)/1000,fresh=dt>.6;
-if(fresh){h.p.copy(P);h.vel.set(0,0,0)}else{const old=h.p.clone();h.p.lerp(P,Math.min(1,.55+old.distanceTo(P)*10));push(h.p.clone().sub(old),Math.max(dt,.03))}
-h.seen=now;h.visible=true;
-l.forEach((q,n)=>h.j[n].position.set(h.p.x+(q.x-l[9].x)*1.2*z/.6,h.p.y-(q.y-l[9].y)*1.2*z/.6*H/W,h.p.z+(q.z-l[9].z)*.7));
-const S=new V(h.side*.34,-.48,.05),Wr=h.j[0].position,E=S.clone().lerp(Wr,.5).add(new V(h.side*.1,-.12,0));h.elbow.position.copy(E);limb(h.arm[0],S,E);limb(h.arm[1],E,Wr);h.palm.position.copy(h.j[0].position).lerp(h.j[9].position,.6);h.b.forEach(([c,a,b])=>{const A=h.j[a].position,D=h.j[b].position.clone().sub(A);c.position.copy(A).addScaledVector(D,.5);c.scale.y=D.length();c.quaternion.setFromUnitVectors(UP,D.normalize())})})}
+(r.multiHandLandmarks||[]).slice(0,2).forEach((l,k)=>{const W=r.image.width,H=r.image.height,w=r.world[k];
+let wl=0,pl=0;for(const[a,b]of[[0,9],[5,17],[0,5],[0,17]]){wl+=Math.hypot(w[a].x-w[b].x,w[a].y-w[b].y);pl+=Math.hypot(l[a].x-l[b].x,(l[a].y-l[b].y)*H/W)}
+const z=Math.min(1,Math.max(.2,wl/pl/1.3)),P=new V((l[9].x-.5)*1.3*z,-(l[9].y-.5)*1.3*z*H/W,-z);
+const dist=i=>now-hands[i].seen<600?hands[i].p.distanceTo(P):9;
+let i=l[9].x<.5?0:1;if(Math.min(dist(0),dist(1))<.3)i=dist(0)<dist(1)?0:1;if(used.includes(i))i=1-i;used.push(i);
+const h=hands[i],dt=(now-h.seen)/1000,fresh=dt>.6,o=w.map(q=>new V(q.x-w[9].x,w[9].y-q.y,w[9].z-q.z).multiplyScalar(2));
+if(fresh){h.p.copy(P);h.o=o}else{const old=h.p.clone();h.p.lerp(P,Math.min(1,.3+old.distanceTo(P)*14));o.forEach((q,n)=>h.o[n].lerp(q,.65));push(h.p.clone().sub(old),Math.max(dt,.03))}
+h.seen=now;draw(h,h.o.map(q=>q.clone().add(h.p)))})}
 // empurrar para trás = andar; empurrar para baixo = pular. Mais rápido = mais impulso
 let jt=0,jp=0;function push(m,dt){if(state!='play')return;const move=Math.max(m.z*2,-m.y);
 if(move>.012){const f=new V(0,0,-1).applyQuaternion(head.quaternion),up=Math.max(0,f.y),pw=Math.min(2.5,move*(9+move/dt*5)),now=performance.now();f.y=0;f.normalize();vel.addScaledVector(f,pw*(1-up*.6));
@@ -83,6 +105,8 @@ for(let k=0;k<n;k++){vel.y-=9.8*h;pos.addScaledVector(vel,h);
 for(const b of boxes){const r=.3,o=[pos.x-b[0]+r,b[3]+r-pos.x,b[4]+1-pos.y,pos.y+.2-b[1],pos.z-b[2]+r,b[5]+r-pos.z];
 if(o.some(x=>x<=0))continue;const i=o.indexOf(Math.min(...o));
 if(i==0){pos.x-=o[0];vel.x=0}if(i==1){pos.x+=o[1];vel.x=0}if(i==2){pos.y+=o[2];vel.y=0;ground=true}if(i==3){pos.y-=o[3];vel.y=Math.min(0,vel.y)}if(i==4){pos.z-=o[4];vel.z=0}if(i==5){pos.z+=o[5];vel.z=0}}}
+if(ground){for(const[x,z]of pads)if(Math.hypot(pos.x-x,pos.z-z)<1.3&&pos.y<2.2){vel.y=10;ground=false}
+for(const[x,z,w,d,vx,vz]of belts)if(Math.abs(pos.x-x)<w&&Math.abs(pos.z-z)<d){pos.x+=vx*dt;pos.z+=vz*dt}}
 const f=Math.exp(-(ground?1.8:.25)*dt);vel.x*=f;vel.z*=f}
 const chest=mesh(new THREE.IcosahedronGeometry(1,1),0x33333d,scene);chest.scale.set(.27,.33,.2);
 // ---- online + voz (conexão direta entre celulares)
@@ -104,13 +128,13 @@ peer.on('connection',c=>c.on('open',()=>{c.send({t:'peers',l:Object.keys(conns)}
 function leave(){peer&&peer.destroy();peer=null;conns={};for(const id in players)scene.remove(players[id]);players={};bot=null;it=null;myId='eu';host=false}
 // ---- menu (olhe para o botão para escolher)
 const menu=new THREE.Group();scene.add(menu);let btns=[],look=null,since=0;
-function show(list){menu.clear();btns=list.map(([t,fn],i)=>{const b=text(t,1.6,'#24123d','#ffb000');b.position.set(0,.45-i*.35,-2.2);b.fn=fn;menu.add(b);return b});
+function show(list,me){menu.clear();if(me){const c=gorilla(name);c.position.set(.75,-.05,-2.4);c.rotation.y=Math.PI;menu.add(c)}btns=list.map(([t,fn],i)=>{const b=text(t,1.25,'#24123d','#ffb000');b.position.set(-.65,.3-i*.34,-2.2);b.fn=fn;menu.add(b);return b});
 menu.position.copy(pos);menu.rotation.set(0,new THREE.Euler().setFromQuaternion(head.quaternion,'YXZ').y,0)}
 let startHands;function main(){state='menu';setTimeout(()=>startHands&&startHands(),600);leave();build(false);pos.set(0,1.3,5);vel.set(0,0,0);
 show([['Jogar',()=>show([['Casual',()=>start('casual')],['Pega-pega',()=>start('pega')],['Voltar',main]])],
 ['Online',()=>show([['Criar sala',()=>online(true)],['Entrar em sala',()=>online(false)],['Voltar',main]])],
-['Nome: '+name,()=>{name=(prompt('Seu nome',name)||name).slice(0,14);localStorage.setItem('nm',name);main()}]])}
-function start(m,net){mode=m;state='play';menu.clear();btns=[];build(m=='pega');pos.set(0,1.3,5);vel.set(0,0,0);lava(hands[0].m,0);lava(hands[1].m,0);
+['Nome: '+name,()=>{name=(prompt('Seu nome',name)||name).slice(0,14);localStorage.setItem('nm',name);main()}]],true)}
+function start(m,net){mode=m;state='play';menu.clear();btns=[];build(m=='pega');pos.set(0,1.3,5);vel.set(0,0,0);menu.clear();lava(hands[0].m,0);lava(hands[1].m,0);
 if(m=='casual'&&!net){const n=players.npc=gorilla('Boneco');n.position.set(1.5,1.05,1.5);n.target.copy(n.position)}
 if(m=='pega'){bot=players.bot=gorilla('Robô');bot.position.set(0,1.3,-5);bot.target.copy(bot.position);it='bot';cool=performance.now()+4000;say('Fuja do Robô!')}}
 let note;function say(t){note&&head.remove(note);note=text(t,.9,'#fff','#000a');note.position.set(0,.22,-1);head.add(note);const n=note;setTimeout(()=>head.remove(n),3000)}
@@ -121,7 +145,7 @@ addEventListener('deviceorientation',x=>ori=x);
 function look3(){if(!ori||ori.alpha==null)return;const k=Math.PI/180;e.set(ori.beta*k,ori.alpha*k,-ori.gamma*k,'YXZ');head.quaternion.setFromEuler(e).multiply(q1).multiply(q0.setFromAxisAngle(Z,-(screen.orientation?.angle||0)*k))}
 let title,t0,last=performance.now(),sent=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;look3();
-hands.forEach(h=>{if(now-h.seen>450)h.visible=false});
+hands.forEach(h=>{if(now-h.seen>450){if(state=='intro')h.visible=false;else rest(h)}});
 if(state=='intro'){const t=(now-t0)/1000;let k=Math.min(1,t/1.4);const c=7.5625,x=k<1/2.75?c*k*k:k<2/2.75?c*(k-=1.5/2.75)*k+.75:k<2.5/2.75?c*(k-=2.25/2.75)*k+.9375:c*(k-=2.625/2.75)*k+.984;
 map.visible=false;scene.background.set(0);title.position.set(0,2.5*(1-x),-2);if(t>3.5){head.remove(title);main()}}
 if(state=='play'){physics(dt);if(pos.y<-8)pos.set(0,2,5)}
@@ -133,11 +157,11 @@ if(look&&now-since>1500){const f=look.fn;look=null;since=now;f()}
 if(state=='play'){
 if(bot){const to=(it=='bot'?pos.clone().sub(bot.position):bot.position.clone().sub(pos)).setY(0).normalize();bot.position.addScaledVector(to,dt*1.7);bot.position.x=Math.max(-43,Math.min(43,bot.position.x));bot.position.z=Math.max(-43,Math.min(43,bot.position.z));bot.target.copy(bot.position);bot.lookAt(pos.x,1.3,pos.z);bot.rotateY(Math.PI)}
 for(const id in players){const a=players[id];a.position.lerp(a.target,Math.min(1,dt*12));lava(a.mat,it==id);a.t.lookAt(pos);a.arm();
-if(mode=='pega'&&now>cool){const near=a.position.distanceTo(pos)<.9||hands.some(h=>h.visible&&head.localToWorld(h.p.clone()).distanceTo(a.position)<.6);
+if(mode=='pega'&&now>cool){const near=a.position.distanceTo(pos)<.9||hands.some(h=>now-h.seen<450&&head.localToWorld(h.p.clone()).distanceTo(a.position)<.6);
 if(near){if(it==myId){setIt(id);say('Você pegou!')}else if(it==id&&a==bot)setIt(myId)}}}
 hands.forEach(h=>lava(h.m,it==myId));
 if(peer&&now-sent>66){sent=now;const y=new THREE.Euler().setFromQuaternion(head.quaternion,'YXZ').y,inv=new THREE.Quaternion().setFromAxisAngle(UP,-y);
-send({t:'p',id:myId,n:name,p:pos.toArray(),r:y,h:hands.map((h,i)=>h.visible?h.p.clone().applyQuaternion(head.quaternion).applyQuaternion(inv).toArray():[i?.55:-.55,-.7,-.2])})}}
+send({t:'p',id:myId,n:name,p:pos.toArray(),r:y,h:hands.map((h,i)=>now-h.seen<450?h.p.clone().applyQuaternion(head.quaternion).applyQuaternion(inv).toArray():[i?.55:-.55,-.7,-.2])})}}
 // tela dividida com lentes redondas
 const W=innerWidth,H=innerHeight,r=Math.min(W/4,H/2)*.97;R.setScissorTest(false);R.setClearColor(0);R.clear();R.setScissorTest(true);
 eye.fov=85;eye.aspect=1;eye.updateProjectionMatrix();
@@ -156,7 +180,7 @@ startHands=async()=>{startHands=null;say('Carregando mãos...');try{
 const B='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',T=await import(B+'/vision_bundle.mjs'),F=await T.FilesetResolver.forVisionTasks(B+'/wasm');
 const make=d=>T.HandLandmarker.createFromOptions(F,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.4,minHandPresenceConfidence:.3,minTrackingConfidence:.3});
 let L;try{L=await make('GPU')}catch(_){L=await make('CPU')}say('Mãos prontas');let lt=-1;
-const run=()=>{if(v.currentTime!=lt){lt=v.currentTime;const o=L.detectForVideo(v,performance.now());onHands({multiHandLandmarks:o.landmarks,image:{width:v.videoWidth,height:v.videoHeight}})}v.requestVideoFrameCallback?v.requestVideoFrameCallback(run):setTimeout(run,16)};run()}catch(x){say('Mãos falharam. Recarregue a página');console.error(x)}};
+const run=()=>{if(v.currentTime!=lt){lt=v.currentTime;const o=L.detectForVideo(v,performance.now());onHands({multiHandLandmarks:o.landmarks,world:o.worldLandmarks,image:{width:v.videoWidth,height:v.videoHeight}})}v.requestVideoFrameCallback?v.requestVideoFrameCallback(run):setTimeout(run,16)};run()}catch(x){say('Mãos falharam. Recarregue a página');console.error(x)}};
 try{await navigator.wakeLock.request('screen')}catch(_){}
 $('s').remove();size();build(false);title=text('Gorilla Two worlds',1.9,'#ffb000');head.add(title);t0=last=performance.now();requestAnimationFrame(loop)}catch(x){$('st').textContent='Erro: '+x.message+'. Abra por um link https e permita a câmera.'}};
 </script></body></html>
